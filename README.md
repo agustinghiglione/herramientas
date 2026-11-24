@@ -60,3 +60,36 @@ Corre en la cuenta consultoraprismadigital@gmail.com, dueña de la página de re
 Cada 5 minutos: confirmación con la marca Prisma al cliente que reservó, recordatorios 24 h y 30 min antes,
 cliente de la planilla a "Reunión agendada" y registro en la pestaña "Reuniones". Instalación en el encabezado del archivo.
 El link de la página de reservas va en `AGENDA_URL` del `.env.local`.
+
+## Publicación automática (`/crm.html#publicaciones`)
+
+El servidor publica en **Instagram y en la página de Facebook** con la API oficial de Meta lo que el equipo deja aprobado
+en la carpeta de contenido de Drive, y muestra el estado de cada pieza en el panel.
+
+### Cómo se ordena la carpeta de Drive
+```
+Contenido/
+  2026-11-30 semana/                  una carpeta por semana (empieza con la fecha del lunes)
+    2026-12-01 19.00 reel cuotas/     una carpeta por pieza: FECHA HORA TIPO tema
+      01.mp4                          reel: un video · post: una imagen · carrusel: 01.jpg…10.jpg · historia: una imagen o un video
+      texto.txt                       descripción de Instagram (obligatoria, salvo en historias)
+      facebook.txt                    opcional: descripción distinta para Facebook
+      redes.txt                       opcional: "instagram" o "facebook" si va a una sola red
+    aprobado/                         la socia mueve acá lo que aprueba
+    publicado/                        el servidor mueve acá lo que ya salió
+```
+- **TIPO:** `reel`, `post`, `carrusel` o `historia`. **HORA:** `19.00` o `1900` (Windows no acepta `:`), hora de Argentina.
+- Solo se publica lo que está en `aprobado/`. Cada 5 minutos el servidor revisa y publica lo que ya llegó a su hora.
+- Si pasaron más de 6 h de la hora prevista, ya no sale sola: queda **Venció la hora** y se publica con el botón del panel.
+- Las imágenes se pasan a JPEG (Instagram no acepta PNG). Los archivos se bajan de Drive abriendo el link unos segundos y cerrándolo enseguida.
+- Si falla una red, se reintenta solo esa (hasta 3 veces, cada 15 min) y se avisa por Discord.
+- **Historias:** la API no pone stickers (enlace, preguntas): las historias con sticker se siguen subiendo a mano.
+
+### Puesta en marcha
+1. Instalar `google-apps-script/contenido_drive.gs` en la cuenta consultoraprismadigital (pasos en el archivo).
+2. Meta: crear una app en developers.facebook.com (tipo "Empresa"), agregar Instagram API y Facebook Login para empresas,
+   y generar un **token de página** con los permisos `instagram_basic`, `instagram_content_publish`, `pages_show_list`,
+   `pages_read_engagement` y `pages_manage_posts` (lo ideal: un usuario del sistema en Meta Business, cuyo token no vence).
+   Cargar `META_PAGE_TOKEN`, `META_PAGE_ID` y `META_IG_USER_ID` en `.env.local`.
+3. Discord: en el canal, Integraciones → Webhooks → Nuevo webhook → copiar la URL en `DISCORD_WEBHOOK_URL`.
+4. En el servidor: `git pull`, `npm install` (se agrega **sharp** para convertir imágenes) y `pm2 restart herramientas`.

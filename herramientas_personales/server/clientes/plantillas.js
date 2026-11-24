@@ -52,18 +52,19 @@ ${c.notas || '(sin notas)'}
 function borrador(c) {
   const tieneWeb = c.presencia === 'Web propia';
   const link = linkInforme(c);
+  const presencia = [tieneWeb ? 'su web' : '', 'su ficha de Google', c.instagram ? 'su Instagram' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' y $1');
+  const hallazgos = String(c.resumenWeb || '').trim();
   const bloques = [
     'Hola, ¿cómo están?',
-    `Somos Consultora Prisma, de la zona. Estuvimos mirando ${tieneWeb ? `la web de ${c.nombre}` : `cómo aparece ${c.nombre} en Google`} y les preparamos, sin costo, ${tieneWeb ? 'un estudio de su web y una muestra de cómo podría verse renovada' : 'una muestra de cómo podría verse su primera web'}, en compu y en celular.${c.imgCompu || c.imgCelu ? ' Va en las imágenes de este mail.' : ''}`,
-    c.resumenWeb ? `Lo que encontramos:\n${c.resumenWeb}` : '',
-    c.resumenNegocio ? c.resumenNegocio : '',
+    'Somos Consultora Prisma, de la zona. Este mes estamos haciendo la campaña Presencia Digital Prisma en Campana y Pilar: elegimos negocios de la zona con buena reputación en Google y les preparamos, sin costo, un análisis de cómo los encuentran sus clientes por internet.',
+    `${c.nombre} fue uno de los elegidos. Le aplicamos el Análisis Prisma a su presencia digital (${presencia})${hallazgos ? ' y encontramos algunos puntos que hoy les pueden estar haciendo perder clientes:\n' + hallazgos : '.'}`,
+    `A partir de ese análisis armamos una primera versión de cómo podría verse ${tieneWeb ? 'su nueva web' : 'su primera web'}.${c.imgCompu || c.imgCelu ? ' En este mail les dejamos cómo se ve en la compu y en el celular.' : ''}${link ? ` Pueden ver la propuesta completa acá: ${link}` : ''}`,
+    `Es una primera versión: los textos, las fotos y los detalles los definimos juntos en una reunión virtual corta, sin compromiso.${process.env.AGENDA_URL ? ` Si les interesa, pueden elegir el horario acá: ${process.env.AGENDA_URL}` : ''}`,
     c.ganchoMail || '',
-    link ? `El informe completo está acá: ${link}` : '',
-    `Si quieren ir un paso más, el diagnóstico Prisma es gratis y toma unos minutos: ${URL_DIAGNOSTICO()}`,
     'Si prefieren que no les escribamos más, respondan "no" y no los volvemos a contactar.',
   ];
   return {
-    asunto: tieneWeb ? `${c.nombre}: un estudio de su web y una propuesta` : `${c.nombre}: así podría verse su primera web`,
+    asunto: `Una propuesta de web para ${c.nombre}`,
     cuerpo: bloques.filter(Boolean).join('\n\n'),
   };
 }
