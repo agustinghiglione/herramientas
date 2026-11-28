@@ -31,9 +31,17 @@ ${c.notas || '(sin notas)'}
 1. Auditoría web con Cazador de webs. ${tieneWeb ? `Analizá ${c.webUrl}.` : 'No tiene web propia: analizá su presencia actual (Google Maps' + (c.instagram ? ', Instagram' : '') + ') y planteá su primera web.'}
 2. Análisis de marca del negocio (sus redes y cómo se presenta), adaptado a un comercio, no a una persona.
 3. Auditoría de negocio: a partir de las señales públicas, qué necesidades contables, impositivas y financieras es probable que tenga. Sin afirmar datos que no podemos saber desde afuera.
-4. Muestra de la web: dos imágenes PNG de la primera versión, una de compu (1440 px de ancho) y una de celular (390 px de ancho), con el branding real del negocio.
-5. Los informes como archivos HTML o PDF (uno por auditoría).
-6. Al final, un bloque para pegar en el panel, exactamente con este formato:
+4. Maqueta de la web (primera versión, con el branding real del negocio). La reviso y la apruebo antes de seguir: si te pido cambios, corregí la maqueta y volvé a este paso.
+5. Con la maqueta aprobada, la "Propuesta web" en un solo PDF para adjuntar al mail (es lo que ve el cliente; tiene que poder leerse en el celular sin hacer zoom):
+   - Página 1, portada: "Propuesta web para ${c.nombre}", "Preparada por Consultora Prisma" y la fecha.
+   - Página 2, lo que encontramos: 3 a 5 hallazgos del análisis (web, marca y negocio) en lenguaje simple, uno por bloque, sin tecnicismos.
+   - Páginas 3 a 5, versión compu: la maqueta capturada a 1440 px de ancho con escala 2x, cortada por secciones (portada de la web, servicios, contacto), una sección por página dentro de un marco de navegador. Nunca una sola captura larga.
+   - Página 6, versión celular: 3 pantallas de 390 x 844 px (inicio, servicios, contacto) lado a lado, cada una en un marco de teléfono, con el texto legible.
+   - Última página: "Es una primera versión: los textos, las fotos y los detalles los definimos juntos", próximos pasos (reunión virtual corta, sin compromiso) y contacto: contacto@consultoraprisma.digital y www.consultoraprisma.digital. Sin links a otras páginas nuestras.
+   - Formato A4 apaisado, colores de Consultora Prisma en los textos propios y los del negocio en la maqueta. Capturas en JPG de buena calidad para que el PDF pese menos de 5 MB.
+   - Además, una imagen JPG de 1200 px de ancho con la portada de la web en compu, para el adelanto que va dentro del mail.
+6. Los informes completos como archivos HTML o PDF (uno por auditoría), para nuestro archivo.
+7. Al final, un bloque para pegar en el panel, exactamente con este formato:
 
 \`\`\`json
 {
@@ -51,14 +59,17 @@ ${c.notas || '(sin notas)'}
 /** Borrador del mail cuando el chat todavía no devolvió uno. */
 function borrador(c) {
   const tieneWeb = c.presencia === 'Web propia';
-  const link = linkInforme(c);
+  const conPdf = Boolean(c.propuestaPdf);
+  const link = conPdf ? '' : linkInforme(c);
   const presencia = [tieneWeb ? 'su web' : '', 'su ficha de Google', c.instagram ? 'su Instagram' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' y $1');
   const hallazgos = String(c.resumenWeb || '').trim();
   const bloques = [
     'Hola, ¿cómo están?',
     'Somos Consultora Prisma, de la zona. Este mes estamos haciendo la campaña Presencia Digital Prisma en Campana y Pilar: elegimos negocios de la zona con buena reputación en Google y les preparamos, sin costo, un análisis de cómo los encuentran sus clientes por internet.',
     `${c.nombre} fue uno de los elegidos. Le aplicamos el Análisis Prisma a su presencia digital (${presencia})${hallazgos ? ' y encontramos algunos puntos que hoy les pueden estar haciendo perder clientes:\n' + hallazgos : '.'}`,
-    `A partir de ese análisis armamos una primera versión de cómo podría verse ${tieneWeb ? 'su nueva web' : 'su primera web'}.${c.imgCompu || c.imgCelu ? ' En este mail les dejamos cómo se ve en la compu y en el celular.' : ''}${link ? ` Pueden ver la propuesta completa acá: ${link}` : ''}`,
+    conPdf
+      ? `A partir de ese análisis armamos una primera versión de cómo podría verse ${tieneWeb ? 'su nueva web' : 'su primera web'}. Les adjuntamos la propuesta en un PDF: cómo se ve en la compu y en el celular, y un resumen de lo que encontramos.${c.imgCompu ? ' Abajo les dejamos un adelanto.' : ''}`
+      : `A partir de ese análisis armamos una primera versión de cómo podría verse ${tieneWeb ? 'su nueva web' : 'su primera web'}.${c.imgCompu || c.imgCelu ? ' En este mail les dejamos cómo se ve en la compu y en el celular.' : ''}${link ? ` Pueden ver la propuesta completa acá: ${link}` : ''}`,
     `Es una primera versión: los textos, las fotos y los detalles los definimos juntos en una reunión virtual corta, sin compromiso.${process.env.AGENDA_URL ? ` Si les interesa, pueden elegir el horario acá: ${process.env.AGENDA_URL}` : ''}`,
     c.ganchoMail || '',
     'Si prefieren que no les escribamos más, respondan "no" y no los volvemos a contactar.',

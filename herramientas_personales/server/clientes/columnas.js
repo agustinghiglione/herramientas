@@ -11,7 +11,7 @@ const COLUMNAS = [
   'gancho', 'oferta',
   // trabajo del chat de informes
   'resumenWeb', 'resumenMarca', 'resumenNegocio', 'ganchoMail',
-  'imgCompu', 'imgCelu', 'informeWeb', 'informeMarca', 'informeNegocio', 'codigoPublico',
+  'imgCompu', 'imgCelu', 'propuestaPdf', 'informeWeb', 'informeMarca', 'informeNegocio', 'codigoPublico',
   // seguimiento
   'estadoWeb', 'estadoContacto', 'diagnostico', 'proximoPaso', 'notas', 'ultimoContacto',
   // mail
@@ -20,14 +20,14 @@ const COLUMNAS = [
   'actualizadoEn',
 ];
 
-const ESTADOS_WEB = ['Pendiente', 'Cazador en curso', 'Diagnóstico listo', 'Muestra en diseño', 'Muestra lista', 'Enviada al cliente'];
+const ESTADOS_WEB = ['Pendiente', 'Cazador en curso', 'Diagnóstico listo', 'Muestra en diseño', 'Muestra lista', 'Maqueta aprobada', 'Enviada al cliente'];
 const ESTADOS_CONTACTO = ['Sin contactar', 'Contactado', 'Respondió', 'Reunión agendada', 'Cliente', 'Descartado'];
 const DIAGNOSTICO = ['No invitado', 'Invitado', 'Completado'];
 const PRESENCIA = ['Web propia', 'Solo redes', 'Sin web'];
 const PRIORIDAD = ['Alta', 'Media', 'Baja'];
 
 // Campos que solo escribe el servidor (archivos, envíos, respuestas): el panel no los pisa con un PATCH.
-const SOLO_SERVIDOR = new Set(['id', 'imgCompu', 'imgCelu', 'informeWeb', 'informeMarca', 'informeNegocio', 'codigoPublico',
+const SOLO_SERVIDOR = new Set(['id', 'imgCompu', 'imgCelu', 'propuestaPdf', 'informeWeb', 'informeMarca', 'informeNegocio', 'codigoPublico',
   'fechaEnvio', 'respuesta', 'respuestaFecha', 'respuestaClase', 'respuestaUid', 'agendaEnviada', 'actualizadoEn']);
 
 const LIMITES = { cuerpoMail: 8000, respuesta: 4000, resumenWeb: 4000, resumenMarca: 4000, resumenNegocio: 4000, notas: 4000, gancho: 2000, ganchoMail: 2000 };

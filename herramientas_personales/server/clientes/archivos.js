@@ -13,13 +13,14 @@ const DIR = path.join(__dirname, '..', 'data', 'clientes');
 const TIPOS = {
   compu: { campo: 'imgCompu', ext: ['png', 'jpg', 'jpeg', 'webp'], etiqueta: 'Muestra web · compu' },
   celu: { campo: 'imgCelu', ext: ['png', 'jpg', 'jpeg', 'webp'], etiqueta: 'Muestra web · celular' },
+  propuesta: { campo: 'propuestaPdf', ext: ['pdf'], etiqueta: 'Propuesta web (PDF)' },
   informeWeb: { campo: 'informeWeb', ext: ['html', 'pdf'], etiqueta: 'Auditoría web' },
   informeMarca: { campo: 'informeMarca', ext: ['html', 'pdf'], etiqueta: 'Análisis de marca' },
   informeNegocio: { campo: 'informeNegocio', ext: ['html', 'pdf'], etiqueta: 'Auditoría de negocio' },
 };
 
 const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', html: 'text/html; charset=utf-8', pdf: 'application/pdf' };
-const NOMBRE_VALIDO = /^(compu|celu|informeWeb|informeMarca|informeNegocio)\.(png|jpe?g|webp|html|pdf)$/;
+const NOMBRE_VALIDO = /^(compu|celu|propuesta|informeWeb|informeMarca|informeNegocio)\.(png|jpe?g|webp|html|pdf)$/;
 
 function carpeta(id) {
   if (!ID_VALIDO.test(id)) throw new Error('Id de cliente inválido.');

@@ -136,12 +136,21 @@ router.post('/:id/enviar', envolver(async (req, res) => {
   if (!asunto || !cuerpo) throw new Error('Faltan el asunto o el texto del mail.');
   if (c.fechaEnvio && req.body.reenviar !== true) throw new Error(`Ya se le mandó el primer mail el ${c.fechaEnvio.slice(0, 10)}. Si querés mandarlo de nuevo, confirmalo.`);
 
+  // Con propuesta en PDF: va adjunta, con la vista de compu como adelanto en el cuerpo y sin links
+  // a páginas nuestras (un link desconocido genera desconfianza). Sin PDF: imágenes y página pública.
+  const pdf = c.propuestaPdf && archivos.ruta(c.id, c.propuestaPdf);
   const adjuntos = [];
-  for (const [tipo, cid] of [['imgCompu', 'muestra-compu'], ['imgCelu', 'muestra-celu']]) {
+  for (const [tipo, cid] of pdf ? [['imgCompu', 'muestra-compu']] : [['imgCompu', 'muestra-compu'], ['imgCelu', 'muestra-celu']]) {
     const p = c[tipo] && archivos.ruta(c.id, c[tipo]);
     if (p) adjuntos.push({ filename: `${cid}${p.slice(p.lastIndexOf('.'))}`, content: fs.readFileSync(p).toString('base64'), contentType: archivos.mime(p), cid });
   }
-  const link = P.linkInforme(c);
+  if (pdf) {
+    const nombrePdf = `Propuesta web - ${String(c.nombre).replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 60)}.pdf`;
+    adjuntos.push({ filename: nombrePdf, content: fs.readFileSync(pdf).toString('base64'), contentType: 'application/pdf' });
+  }
+  const tamano = adjuntos.reduce((t, a) => t + a.content.length * 0.75, 0);
+  if (tamano > 9 * 1024 * 1024) throw new Error(`Los adjuntos pesan ${(tamano / 1048576).toFixed(1)} MB: muchos servidores de mail rechazan más de 10 MB. Achicá el PDF (capturas en JPG) y volvé a subirlo.`);
+  const link = pdf ? '' : P.linkInforme(c);
   await mailApi.enviar({
     para: c.email, asunto,
     html: P.htmlMail(cuerpo, { conCompu: adjuntos.some((a) => a.cid === 'muestra-compu'), conCelu: adjuntos.some((a) => a.cid === 'muestra-celu'), link }),
@@ -156,6 +165,7 @@ router.post('/:id/enviar', envolver(async (req, res) => {
   };
   if (cuerpo.includes(P.URL_DIAGNOSTICO()) && c.diagnostico !== 'Completado') cambios.diagnostico = 'Invitado';
   if (adjuntos.length || link) cambios.estadoWeb = 'Enviada al cliente';
+  if (pdf) cambios.proximoPaso = 'Esperar respuesta (se mandó la propuesta en PDF)';
   res.json(await sheet.actualizar(c.id, limpiar(cambios, { permitirServidor: true })));
 }));
 
@@ -197,7 +207,7 @@ publico.get('/informe/:codigo/:nombre', async (req, res) => {
 function paginaPublica(c) {
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const base = c ? `/informe/${c.codigoPublico}/` : '';
-  const informes = c ? [['informeWeb', 'Auditoría web'], ['informeMarca', 'Análisis de marca'], ['informeNegocio', 'Auditoría de negocio']]
+  const informes = c ? [['propuestaPdf', 'Propuesta web'], ['informeWeb', 'Auditoría web'], ['informeMarca', 'Análisis de marca'], ['informeNegocio', 'Auditoría de negocio']]
     .filter(([k]) => c[k]).map(([k, t]) => `<a class="inf" href="${base}${esc(c[k])}" target="_blank" rel="noopener">${t}<span>${c[k].endsWith('.pdf') ? 'PDF' : 'Abrir'} →</span></a>`).join('') : '';
   const cuerpo = !c ? '<h1>Este informe no está disponible</h1><p>El link puede haber vencido. Escribinos a contacto@consultoraprisma.digital.</p>' : `
     <p class="eyebrow">Preparado por Consultora Prisma para</p><h1>${esc(c.nombre)}</h1>

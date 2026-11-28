@@ -162,7 +162,8 @@ function cmReemplazar(c) {
 }
 
 const CM_ARCHIVOS = [
-  ['compu', 'imgCompu', 'Muestra web · compu', '.png,.jpg,.jpeg,.webp'],
+  ['propuesta', 'propuestaPdf', 'Propuesta web (PDF para el cliente)', '.pdf'],
+  ['compu', 'imgCompu', 'Adelanto · compu (va en el mail)', '.png,.jpg,.jpeg,.webp'],
   ['celu', 'imgCelu', 'Muestra web · celular', '.png,.jpg,.jpeg,.webp'],
   ['informeWeb', 'informeWeb', 'Auditoría web', '.html,.pdf'],
   ['informeMarca', 'informeMarca', 'Análisis de marca', '.html,.pdf'],
@@ -211,7 +212,7 @@ function cmAbrir(id) {
 
   <div class="det"><h4>Mail de primer contacto ${c.fechaEnvio ? `<span class="etq">enviado ${esc(new Date(c.fechaEnvio).toLocaleString('es-AR'))}</span>` : ''}</h4>
     <div class="campo"><label>Asunto</label><input type="text" data-k="asuntoMail" value="${esc(c.asuntoMail)}"></div>
-    <div class="campo"><label>Texto (la firma, las imágenes de la muestra y el botón al informe se agregan solos)</label><textarea data-k="cuerpoMail" style="min-height:220px">${esc(c.cuerpoMail)}</textarea></div>
+    <div class="campo"><label>Texto (${c.propuestaPdf ? 'la firma, el adelanto de compu y el PDF adjunto se agregan solos' : 'la firma, las imágenes de la muestra y el botón al informe se agregan solos'})</label><textarea data-k="cuerpoMail" style="min-height:220px">${esc(c.cuerpoMail)}</textarea></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn chico" id="cm-borrador">Armar borrador</button>
       <button class="btn primario chico" id="cm-enviar" ${!est.mail ? 'disabled title="Falta MAIL_API_TOKEN en el servidor"' : ''}>${c.fechaEnvio ? 'Reenviar mail' : 'Enviar mail'}</button>
@@ -277,8 +278,11 @@ function cmAbrir(id) {
     const v = campos();
     if (!v.email) { msg.className = 'msg error'; msg.textContent = 'Falta el mail del cliente (en Datos del negocio).'; return; }
     if (!v.asuntoMail.trim() || !v.cuerpoMail.trim()) { msg.className = 'msg error'; msg.textContent = 'Faltan el asunto o el texto.'; return; }
-    const extras = [c.imgCompu && 'muestra en compu', c.imgCelu && 'muestra en celular', c.codigoPublico && 'botón al informe'].filter(Boolean).join(', ');
-    if (!confirm(`¿Enviar el mail a ${v.email}?${extras ? `\nIncluye: ${extras}.` : '\nNo tiene imágenes ni informe subidos.'}`)) return;
+    const extras = c.propuestaPdf
+      ? ['propuesta en PDF adjunta', c.imgCompu && 'adelanto de compu en el cuerpo'].filter(Boolean).join(', ')
+      : [c.imgCompu && 'muestra en compu', c.imgCelu && 'muestra en celular', c.codigoPublico && 'botón al informe'].filter(Boolean).join(', ');
+    const sinAprobar = c.propuestaPdf && v.estadoWeb !== 'Maqueta aprobada' ? '\n\nOjo: la web objeto no está en "Maqueta aprobada".' : '';
+    if (!confirm(`¿Enviar el mail a ${v.email}?${extras ? `\nIncluye: ${extras}.` : '\nNo tiene imágenes ni informe subidos.'}${sinAprobar}`)) return;
     ev.target.disabled = true; msg.textContent = 'Enviando…';
     try {
       await guardar(true);
