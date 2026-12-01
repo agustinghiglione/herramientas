@@ -8,6 +8,7 @@ const { iniciarProgramador } = require('./crm/mail');
 const { clientesRouter, informePublico } = require('./clientes/routes');
 const respuestasClientes = require('./clientes/respuestas');
 const { publicacionesRouter, mediosPublicar } = require('./publicar/routes');
+const { prospectosRouter } = require('./prospectos/routes');
 const motorPublicar = require('./publicar/motor');
 
 const app = express();
@@ -17,6 +18,7 @@ app.use(express.json({ limit: '1mb' }));
 app.use('/api/puente', puenteRouter);
 app.use('/api/crm/clientes', clientesRouter);
 app.use('/api/crm/publicaciones', publicacionesRouter);
+app.use('/api/crm/prospectos', prospectosRouter);
 app.use('/api/crm', crmRouter);
 // Página pública del informe de cada cliente (sin sesión, con un código difícil de adivinar).
 app.use('/', informePublico);
