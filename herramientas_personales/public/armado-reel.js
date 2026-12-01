@@ -3,10 +3,11 @@
 // a partir de contenido_a_crear y pedido_para_ia.
 
 const ESTUDIO_PLANTILLAS = [
-  { id: 'CAM1', nombre: 'MajoCam01', imagen: 'majocam01', que_es: 'Majo frontal en plano medio, detrás del escritorio, con el cartel CONSULTORA PRISMA.', uso: 'Formato clásico (escritorio).', estado: 'Lista en el estudio' },
-  { id: 'CAM2', nombre: 'MajoCam02', imagen: 'majocam02', que_es: 'Majo en primer plano, misma ropa y luz.', uso: 'Formato clásico: el clip del medio, para cambiar de plano.', estado: 'Lista en el estudio' },
-  { id: 'MIC', nombre: 'MajoMic', imagen: 'majomic', que_es: 'Majo de pie con el micrófono chico en la mano.', uso: 'Formato micrófono.', estado: 'Lista en el estudio' },
-  { id: 'CALL', nombre: 'MajoLlamada', imagen: 'majollamada', que_es: 'Majo con auricular, escuchando y tomando notas.', uso: 'Formato llamada (banco de escucha y respuestas).', estado: 'Lista en el estudio' },
+  { id: 'OFICINA', nombre: 'Oficina_Prisma', imagen: 'Oficina_Prisma', que_es: 'La oficina de Prisma vacía, sin Majo, con el cartel CONSULTORA PRISMA.', uso: 'Escenario vacío: adjuntala y el agente suma a @Majo.', estado: 'Lista en el estudio' },
+  { id: 'CAM1', nombre: 'MajoCam01', imagen: 'MajoCam01', que_es: 'Majo frontal en plano medio, detrás del escritorio, con el cartel CONSULTORA PRISMA.', uso: 'Formato clásico (escritorio).', estado: 'Lista en el estudio' },
+  { id: 'CAM2', nombre: 'MajoCam02', imagen: 'MajoCam02', que_es: 'Majo en primer plano, misma ropa y luz.', uso: 'Formato clásico: el clip del medio, para cambiar de plano.', estado: 'Lista en el estudio' },
+  { id: 'MIC', nombre: 'MajoMic', imagen: 'MajoMic', que_es: 'Majo de pie con el micrófono chico en la mano.', uso: 'Formato micrófono.', estado: 'Lista en el estudio' },
+  { id: 'CALL', nombre: 'MajoLlamada', imagen: 'MajoLlamada', que_es: 'Majo con auricular, escuchando y tomando notas.', uso: 'Formato llamada (banco de escucha y respuestas).', estado: 'Lista en el estudio' },
 ];
 
 const ARM_CSS = `
@@ -15,7 +16,7 @@ const ARM_CSS = `
 .arm-paso b{display:block;font-size:16px}.arm-paso span{display:block;font-size:11px;color:var(--ink-soft);margin-top:2px}
 .arm-paso.clip{border-top:4px solid var(--reel)}.arm-paso.imagen{border-top:4px solid var(--carrusel)}
 .arm-paso.hecho{opacity:.55}.arm-flecha{flex:none;align-self:center;color:var(--ink-faint)}
-.arm-plant{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.arm-plant{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .arm-plant .pl{background:var(--card-2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
 .arm-plant img{width:100%;aspect-ratio:9/12;object-fit:cover;display:block}
 .arm-plant .pl div{padding:10px 12px;font-size:12px;color:var(--ink-soft);line-height:1.45}
