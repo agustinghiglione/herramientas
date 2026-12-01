@@ -3,9 +3,10 @@
 // a partir de contenido_a_crear y pedido_para_ia.
 
 const ESTUDIO_PLANTILLAS = [
-  { id: 'AMBIENTE', nombre: 'FondoCam', imagen: 'fondocam', que_es: 'La oficina vacía desde el celular apoyado en el escritorio, con el cartel CONSULTORA PRISMA completo.', uso: 'Ambiente para el modo B (Ingredients) y para fotos nuevas de Clara.', estado: 'Lista en el estudio' },
-  { id: 'POV1', nombre: 'ClaraCam01', imagen: 'claracam01', que_es: 'Clara frontal en plano medio, brazos sobre el escritorio.', uso: 'Primer y último cuadro de los clips con POV1 (modo A · Frames).', estado: 'Lista en el estudio' },
-  { id: 'POV2', nombre: 'ClaraCam02', imagen: 'claracam02', que_es: 'Clara en primer plano, cabeza apenas girada (misma ropa y luz).', uso: 'Primer y último cuadro de los clips con POV2 (modo A · Frames).', estado: 'Lista en el estudio' },
+  { id: 'CAM1', nombre: 'MajoCam01', imagen: 'majocam01', que_es: 'Majo frontal en plano medio, detrás del escritorio, con el cartel CONSULTORA PRISMA.', uso: 'Formato clásico (escritorio).', estado: 'Lista en el estudio' },
+  { id: 'CAM2', nombre: 'MajoCam02', imagen: 'majocam02', que_es: 'Majo en primer plano, misma ropa y luz.', uso: 'Formato clásico: el clip del medio, para cambiar de plano.', estado: 'Lista en el estudio' },
+  { id: 'MIC', nombre: 'MajoMic', imagen: 'majomic', que_es: 'Majo de pie con el micrófono chico en la mano.', uso: 'Formato micrófono.', estado: 'Lista en el estudio' },
+  { id: 'CALL', nombre: 'MajoLlamada', imagen: 'majollamada', que_es: 'Majo con auricular, escuchando y tomando notas.', uso: 'Formato llamada (banco de escucha y respuestas).', estado: 'Lista en el estudio' },
 ];
 
 const ARM_CSS = `
@@ -60,20 +61,21 @@ function abrirArmado(c) {
   const plant = a.plantillas && a.plantillas.length ? a.plantillas : ESTUDIO_PLANTILLAS;
   const porId = Object.fromEntries(plant.map((p) => [p.id, p]));
   const els = a.elementos || [];
+  const personaje = a.personaje || 'Majo';
   const creditos = els.filter((e) => e.tipo === 'clip' && !/hecho/i.test(e.estado || '')).reduce((s, e) => s + (+e.creditos || 12), 0);
   const copiables = [];
   const bot = (txt, etiqueta) => { copiables.push(txt); return `<button class="btn chico" data-arm-copiar="${copiables.length - 1}">${etiqueta}</button>`; };
 
   const cinta = els.map((e, i) => `${i ? '<span class="arm-flecha">→</span>' : ''}<button class="arm-paso ${e.tipo} ${/hecho/i.test(e.estado || '') ? 'hecho' : ''}" data-arm-ir="${esc(e.id)}"><b>${esc(e.id)}</b><span>${esc(e.rol || '')}</span><span>${esc(e.duracion || '')}${e.pov ? ' · ' + esc(e.pov) : ''}</span></button>`).join('');
 
-  const plantillas = plant.map((p) => `<div class="pl"><img src="/estudio/${esc(p.imagen)}.jpg" alt=""><div><span class="arm-tag">${esc(p.id)}</span><br><b>${esc(p.nombre)}</b><br>${esc(p.que_es)}<br><i>${esc(p.uso)}</i></div></div>`).join('');
+  const plantillas = plant.map((p) => `<div class="pl"><img src="/estudio/${esc(p.imagen)}.jpg" alt="" onerror="this.style.visibility='hidden'"><div><span class="arm-tag">${esc(p.id)}</span><br><b>${esc(p.nombre)}</b><br>${esc(p.que_es)}<br><i>${esc(p.uso)}</i></div></div>`).join('');
 
   const tarjeta = (e) => {
     const hecho = /hecho/i.test(e.estado || '');
     if (e.tipo === 'imagen') {
       return `<div class="arm-el" id="arm-${esc(e.id)}"><h4><span class="arm-tag" style="background:rgba(232,211,174,.15);color:var(--carrusel)">Imagen</span>${esc(e.id)} · ${esc(e.rol || 'Apoyo')} · ${esc(e.duracion || '')}<span style="margin-left:auto;font-size:12px;color:var(--ink-faint)">${esc(e.estado || '')}</span></h4>
       <ol class="arm-pasos">
-        <li>En el estudio de Flow: <b>${esc(e.herramienta || 'Imagen · Nano Banana · 0 créditos')}</b>. Sin personaje ni plantilla de Clara. ${bot(e.prompt, 'Copiar pedido')}<div class="arm-pre">${esc(e.prompt)}</div></li>
+        <li>En el estudio de Flow: <b>${esc(e.herramienta || 'Imagen · Nano Banana · 0 créditos')}</b>. Sin personaje. ${bot(e.prompt, 'Copiar pedido')}<div class="arm-pre">${esc(e.prompt)}</div></li>
         <li>Guardala en la colección del reel con el nombre <b>${esc(e.id)}</b>.</li>
         <li>Animala: ${esc(e.animacion || 'Editor Prisma → modo "Imagen B": zoom lento.')}</li>
         ${e.efectos ? `<li>Efectos: ${esc(e.efectos)}</li>` : ''}
@@ -81,12 +83,14 @@ function abrirArmado(c) {
     }
     const p = porId[e.pov] || {};
     return `<div class="arm-el" id="arm-${esc(e.id)}"><h4><span class="arm-tag">Clip</span>${esc(e.id)} · ${esc(e.rol || '')} · ${esc(e.duracion || '8 s')}<span style="margin-left:auto;font-size:12px;color:${hecho ? 'var(--ok)' : 'var(--ink-faint)'}">${esc(e.estado || '')}</span></h4>
-      <div class="arm-mini" style="margin-top:12px">${p.imagen ? `<img src="/estudio/${esc(p.imagen)}.jpg" alt="">` : ''}<div style="font-size:13px;line-height:1.5"><b>${esc(e.pov || '')} · ${esc(p.nombre || '')}</b><br>Modo (framework): <b>${esc(e.modo || 'A · Frames')}</b><br>Modelo: <b>${esc(e.modelo || 'Omni Flash 720p · 8 s · x1')}</b>${e.creditos ? ` · ${esc(e.creditos)} créditos` : ''}</div></div>
+      <div class="arm-mini" style="margin-top:12px">${p.imagen ? `<img src="/estudio/${esc(p.imagen)}.jpg" alt="" onerror="this.style.visibility='hidden'">` : ''}<div style="font-size:13px;line-height:1.5"><b>${esc(e.pov || '')} · ${esc(p.nombre || '')}</b><br>Modo (framework): <b>${esc(e.modo || 'A · Frames')}</b><br>Modelo: <b>${esc(e.modelo || 'Omni Flash 720p · 8 s · x1')}</b>${e.creditos ? ` · ${esc(e.creditos)} créditos` : ''}</div></div>
       ${hecho ? '<p style="margin:12px 0 0;color:var(--ok)">Ya está hecho: solo pasalo por el Editor Prisma con su ficha.</p>' : ''}
       <ol class="arm-pasos">
-        ${hecho ? '' : `<li>En el estudio de Flow, abrí el modo <b>${esc((e.modo || 'A · Frames').split('(')[0].trim())}</b>, elegí el personaje <b>@Clara</b> (con su voz) y poné <b>${esc(p.nombre || e.pov || '')}</b> como primer y último cuadro.</li>
-        <li>Pegá el pedido. Antes de generar, confirmá en pantalla el modelo, la duración, la voz y los créditos. ${bot(e.prompt, 'Copiar pedido')}<div class="arm-pre">${esc(e.prompt)}</div></li>`}
-        ${e.dice ? `<li>Clara dice: <i>"${esc(e.dice)}"</i></li>` : ''}
+        ${hecho ? '' : (/agente/i.test(e.modo || '')
+          ? `<li>En el estudio de Flow, abrí el <b>modo agente</b> y escribí <b>@${esc(personaje)}</b> en el mensaje para que use su personaje y su voz. Adjuntá la imagen <b>${esc(p.nombre || e.pov || '')}</b> como referencia del encuadre.</li>`
+          : `<li>En el estudio de Flow, abrí el modo <b>${esc((e.modo || 'A · Frames').split('(')[0].trim())}</b>, elegí el personaje <b>@${esc(personaje)}</b> (con su voz) y poné <b>${esc(p.nombre || e.pov || '')}</b> como primer cuadro.</li>`)}
+        ${hecho ? '' : `<li>Pegá el mensaje. Antes de generar, confirmá en pantalla el modelo, la duración, la voz y los créditos. ${bot(e.prompt, 'Copiar mensaje')}<div class="arm-pre">${esc(e.prompt)}</div></li>`}
+        ${e.dice ? `<li>${esc(personaje)} dice: <i>"${esc(e.dice)}"</i></li>` : ''}
         ${e.ficha ? `<li>Editor Prisma: cargá el clip y pegá la ficha. ${bot(e.ficha, 'Copiar ficha')}<div class="arm-pre">${esc(e.ficha)}</div></li>` : ''}
         ${e.efectos ? `<li>Efectos: ${esc(e.efectos)}</li>` : ''}
         <li>Exportá <b>${esc(e.id.toLowerCase())}.mp4</b>.</li>
@@ -100,7 +104,7 @@ function abrirArmado(c) {
     <div class="det"><h4>1 · Orden del reel final</h4><div class="arm-cinta">${cinta}</div></div>
     <div class="det"><h4>2 · Plantillas del estudio (se usan en cada clip)</h4><div class="arm-plant">${plantillas}</div></div>
     <div class="det"><h4>3 · Cómo se hace cada elemento</h4>${els.map(tarjeta).join('')}</div>
-    <div class="det"><h4>4 · Montaje final</h4><div class="txt">${esc(a.montaje || 'En Instagram: Crear → Reel → elegí los MP4 en el orden de arriba y sumá una música instrumental muy baja.')}</div></div>
+    <div class="det"><h4>4 · Montaje final${a.ficha_reel ? bot(a.ficha_reel, 'Copiar ficha del reel') : ''}</h4><div class="txt">${esc(a.montaje || 'En Instagram: Crear → Reel → elegí los MP4 en el orden de arriba y sumá una música instrumental muy baja.')}</div>${a.ficha_reel ? `<div class="arm-pre">${esc(a.ficha_reel)}</div>` : ''}</div>
     <div class="acciones"><button class="btn" id="arm-volver">Volver a la pieza</button><button class="btn" id="arm-cerrar">Cerrar</button></div>`, true);
   m.querySelectorAll('[data-arm-copiar]').forEach((b) => b.onclick = () => copiar(copiables[+b.dataset.armCopiar]));
   m.querySelectorAll('[data-arm-ir]').forEach((b) => b.onclick = () => m.querySelector('#arm-' + b.dataset.armIr)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));

@@ -83,7 +83,7 @@ function tareasDePieza(c, lunes) {
   }
   if (tipo === 'reel') {
     const dia = sumarDias(c.fecha, -1);
-    t.push({ clave: `prod:${c.fecha}:reel`, fecha: dia, ref: c.id, titulo: `Producir en Flow el reel del ${diaPub}: ${idea}`, detalle: 'Máximo 50 créditos: 3 clips nuevos de Clara + clip del banco + imágenes de apoyo. Armarlo en Escenas y editar subtítulos.' });
+    t.push({ clave: `prod:${c.fecha}:reel`, fecha: dia, ref: c.id, titulo: `Producir en Flow el reel del ${diaPub}: ${idea}`, detalle: 'Máximo 50 créditos por día: los clips de Majo + imágenes de apoyo. Abrí "Ver el armado del reel": ahí están el mensaje de cada clip y su ficha para el Editor Prisma.' });
   } else if (tipo === 'carrusel' || tipo === 'historia') {
     t.push({ clave: `prod:${c.fecha}:${tipo}`, fecha: domingoPrevio, ref: c.id, titulo: `Crear con IA las imágenes: ${c.formato.toLowerCase()} del ${diaPub}`, detalle: 'Pegar el pedido para la IA en Nano Banana (Flow, 0 créditos) o Gemini y elegir la mejor variante.' });
   } else if (tipo === 'quiz') {
