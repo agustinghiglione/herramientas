@@ -15,7 +15,7 @@ const COLUMNAS = [
   // seguimiento
   'estadoWeb', 'estadoContacto', 'diagnostico', 'proximoPaso', 'notas', 'ultimoContacto',
   // mail
-  'asuntoMail', 'cuerpoMail', 'fechaEnvio',
+  'asuntoMail', 'cuerpoMail', 'fechaEnvio', 'mensajeWhatsapp',
   'respuesta', 'respuestaFecha', 'respuestaClase', 'respuestaUid', 'agendaEnviada',
   'actualizadoEn',
 ];
@@ -30,7 +30,7 @@ const PRIORIDAD = ['Alta', 'Media', 'Baja'];
 const SOLO_SERVIDOR = new Set(['id', 'imgCompu', 'imgCelu', 'propuestaPdf', 'informeWeb', 'informeMarca', 'informeNegocio', 'codigoPublico',
   'fechaEnvio', 'respuesta', 'respuestaFecha', 'respuestaClase', 'respuestaUid', 'agendaEnviada', 'actualizadoEn']);
 
-const LIMITES = { cuerpoMail: 8000, respuesta: 4000, resumenWeb: 4000, resumenMarca: 4000, resumenNegocio: 4000, notas: 4000, gancho: 2000, ganchoMail: 2000 };
+const LIMITES = { cuerpoMail: 8000, mensajeWhatsapp: 4000, respuesta: 4000, resumenWeb: 4000, resumenMarca: 4000, resumenNegocio: 4000, notas: 4000, gancho: 2000, ganchoMail: 2000 };
 
 /** Deja solo columnas conocidas, como texto, recortadas. */
 function limpiar(obj, { permitirServidor = false } = {}) {

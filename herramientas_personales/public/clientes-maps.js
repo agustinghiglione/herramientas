@@ -161,6 +161,34 @@ function cmReemplazar(c) {
   if (i >= 0) CM.datos.clientes[i] = c; else CM.datos.clientes.push(c);
 }
 
+/**
+ * Primer mensaje por WhatsApp desde el número personal: se presenta como
+ * desarrollador que analizó negocios de la zona, elogia algo real del local
+ * (sus reseñas), cuenta lo que encontró y comparte la maqueta.
+ */
+function cmElogio(c) {
+  const m = String(c.senal || '').match(/(\d[\d.]*)\s*reseñas\s*\((\d[.,]\d)\)/i);
+  if (!m) return 'se nota que es un negocio muy elegido por sus clientes.';
+  const n = Number(m[1].replace(/\./g, '')), r = Number(m[2].replace(',', '.'));
+  const nota = String(r).replace('.', ',');
+  if (r >= 4.5 && n >= 50) return `tienen ${n} reseñas en Google y un promedio de ${nota} estrellas. Eso habla de clientes muy conformes y de un negocio que trabaja bien.`;
+  if (r >= 4.5) return `tienen un ${nota} en Google: sus clientes los recomiendan mucho.`;
+  if (n >= 100) return `tienen ${n} reseñas en Google: se nota que son un punto de referencia en ${c.zona || 'la zona'}.`;
+  return 'se nota que es un negocio con clientes fieles.';
+}
+function cmMensajeWhatsapp(c, link, nombre) {
+  const tieneWeb = c.presencia === 'Web propia';
+  const hallazgos = String(c.resumenWeb || '').trim();
+  return [
+    `Hola, ¿cómo están? ${nombre ? `Soy ${nombre}, ` : 'Soy '}desarrollador de sistemas y estoy haciendo un análisis de los negocios de ${c.zona || 'la zona'}.`,
+    `${c.nombre} me llamó la atención: ${cmElogio(c)}`,
+    `Por eso me tomé un rato para analizar ${tieneWeb ? 'su página web' : 'cómo aparecen en internet'}.${hallazgos ? ` Lo que encontré:\n${hallazgos}` : ''}`,
+    link ? `Con eso armé una primera versión de cómo podría verse ${tieneWeb ? 'su web renovada' : 'su página web'}, con su marca: ${link}`
+      : `Con eso armé una primera versión de cómo podría verse ${tieneWeb ? 'su web renovada' : 'su página web'}, con su marca. Se la paso en un PDF.`,
+    'Si les sirve, lo charlamos sin compromiso. Y si no les interesa, me avisan y no les vuelvo a escribir. ¡Gracias!',
+  ].join('\n\n');
+}
+
 const CM_ARCHIVOS = [
   ['propuesta', 'propuestaPdf', 'Propuesta web (PDF para el cliente)', '.pdf'],
   ['compu', 'imgCompu', 'Adelanto · compu (va en el mail)', '.png,.jpg,.jpeg,.webp'],
@@ -216,9 +244,18 @@ function cmAbrir(id) {
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn chico" id="cm-borrador">Armar borrador</button>
       <button class="btn primario chico" id="cm-enviar" ${!est.mail ? 'disabled title="Falta MAIL_API_TOKEN en el servidor"' : ''}>${c.fechaEnvio ? 'Reenviar mail' : 'Enviar mail'}</button>
-      ${tel ? `<button class="btn chico" id="cm-wa-copiar">Copiar para WhatsApp</button><a class="btn chico" id="cm-wa" href="#" target="_blank" rel="noopener">Abrir WhatsApp</a>` : ''}
     </div>
     <div class="msg" id="cm-mail-msg"></div>
+  </div>
+
+  <div class="det"><h4>WhatsApp desde tu número</h4>
+    <div class="campo"><label>Mensaje personal (como desarrollador que analizó la zona). Podés editarlo.</label><textarea data-k="mensajeWhatsapp" id="cm-wa-texto" style="min-height:230px">${esc(c.mensajeWhatsapp || cmMensajeWhatsapp(c, link, est.contactoNombre))}</textarea></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn chico" id="cm-wa-armar">Volver a armar</button>
+      <button class="btn chico" id="cm-wa-copiar">Copiar</button>
+      ${tel ? `<a class="btn chico primario" id="cm-wa" href="#" target="_blank" rel="noopener">Abrir en WhatsApp</a>` : '<span class="vacio" style="font-size:12.5px">Sin teléfono cargado.</span>'}
+    </div>
+    <p style="margin:6px 0 0;font-size:12px;color:var(--ink-faint)">${c.propuestaPdf ? 'Por WhatsApp podés mandar también el PDF de la propuesta: adjuntalo después del mensaje.' : 'Si subís la propuesta en PDF, la podés adjuntar después del mensaje.'}</p>
   </div>
 
   ${c.respuesta ? `<div class="det"><h4>Respuesta del cliente <span class="pill ${esc(c.respuestaClase)}">${esc(CM_CLASES[c.respuestaClase] || c.respuestaClase)}</span> <span class="etq">${esc(new Date(c.respuestaFecha).toLocaleString('es-AR'))}</span></h4>
@@ -290,7 +327,8 @@ function cmAbrir(id) {
       toast('Mail enviado'); reabrir(r);
     } catch (e) { msg.className = 'msg error'; msg.textContent = e.message; ev.target.disabled = false; }
   };
-  const waTexto = () => { const v = campos(); return `${v.cuerpoMail.trim()}${link ? `\n\nInforme y muestra: ${link}` : ''}`; };
+  const waTexto = () => $('#cm-wa-texto', m).value.trim();
+  $('#cm-wa-armar', m).onclick = () => { $('#cm-wa-texto', m).value = cmMensajeWhatsapp({ ...c, ...campos() }, link, est.contactoNombre); };
   const wc = $('#cm-wa-copiar', m); if (wc) wc.onclick = () => copiar(waTexto());
   const wa = $('#cm-wa', m); if (wa) wa.onclick = () => { wa.href = `https://wa.me/${tel}?text=${encodeURIComponent(waTexto())}`; };
   const ag = $('#cm-agenda', m); if (ag) ag.onclick = async () => {

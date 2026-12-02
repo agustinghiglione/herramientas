@@ -39,6 +39,7 @@ router.get('/', envolver(async (req, res) => {
       remitente: mailApi.remitente(),
       autoAgenda: respuestas.autoAgenda(),
       agendaUrl: process.env.AGENDA_URL || '',
+      contactoNombre: process.env.CONTACTO_NOMBRE || '',
       diagnosticoUrl: P.URL_DIAGNOSTICO(),
       ultimaRevision: respuestas.ultima(),
     },
