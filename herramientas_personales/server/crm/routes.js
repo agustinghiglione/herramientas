@@ -34,7 +34,7 @@ router.get('/resumen', (_req, res) => {
   });
 });
 
-// ---------- contador de clips (lo actualiza el bot de Discord) ----------
+// ---------- contador de clips (lo actualiza el clipper) ----------
 router.get('/clips', (req, res) => {
   const dias = Math.min(Math.max(Number(req.query.dias) || 7, 1), 60);
   const c = leer().clips || {};
